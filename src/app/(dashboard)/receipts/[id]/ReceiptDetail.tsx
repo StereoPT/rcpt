@@ -2,10 +2,12 @@
 
 import { LoadingState } from "@/components/LoadingState";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -14,7 +16,7 @@ import { ROUTES } from "@/constants/routes";
 import { useReceipt } from "@/hooks/receipt/useReceipt";
 import { formatCurrency } from "@/lib/formatter";
 import { format } from "date-fns";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 
 type ReceiptDetailProps = {
@@ -25,6 +27,12 @@ export const ReceiptDetail = ({ id }: ReceiptDetailProps) => {
   const { data: receipt, isPending } = useReceipt(id);
 
   if (isPending || !receipt) return <LoadingState />;
+
+  const lineItemsSum = receipt.lineItems.reduce(
+    (acc, item) => acc + item.netAmount,
+    0,
+  );
+  const difference = Math.round((receipt.total - lineItemsSum) * 100) / 100;
 
   return (
     <>
@@ -48,6 +56,18 @@ export const ReceiptDetail = ({ id }: ReceiptDetailProps) => {
         </div>
       </div>
 
+      {difference !== 0 && (
+        <Alert variant="destructive">
+          <TriangleAlert />
+          <AlertTitle>Line Items do not match the total</AlertTitle>
+          <AlertDescription>
+            The total is {formatCurrency(Math.abs(difference))}{" "}
+            {difference > 0 ? "more" : "less"} than the sum of the Line Items.
+            Check for missing or mis-read lines.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="rounded-md border overflow-hidden">
         <Table>
           <TableHeader className="bg-muted">
@@ -68,6 +88,14 @@ export const ReceiptDetail = ({ id }: ReceiptDetailProps) => {
               </TableRow>
             ))}
           </TableBody>
+          <TableFooter>
+            <TableRow>
+              <TableCell colSpan={2}>Line Items total</TableCell>
+              <TableCell className="text-right">
+                {formatCurrency(lineItemsSum)}
+              </TableCell>
+            </TableRow>
+          </TableFooter>
         </Table>
       </div>
     </>
