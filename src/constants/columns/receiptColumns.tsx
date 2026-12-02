@@ -4,6 +4,7 @@ import { ReceiptActions } from "@/components/receipts/ReceiptActions";
 import { ROUTES } from "@/constants/routes";
 import type { Receipt } from "@/generated/prisma/client";
 import { formatCurrency } from "@/lib/formatter";
+import { DataTableColumnHeader } from "@stereopt/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import Link from "next/link";
@@ -11,7 +12,9 @@ import Link from "next/link";
 export const receiptColumns: ColumnDef<Receipt>[] = [
   {
     accessorKey: "store",
-    header: "Store",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Store" />
+    ),
     size: 360,
     cell: ({ row }) => (
       <Link
@@ -24,13 +27,17 @@ export const receiptColumns: ColumnDef<Receipt>[] = [
   },
   {
     accessorKey: "date",
-    header: "Date",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Date" />
+    ),
     size: 160,
     cell: ({ row }) => format(row.original.date, "PPP"),
   },
   {
     accessorKey: "total",
-    header: "Total",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Total" />
+    ),
     size: 100,
     cell: ({ row }) => (
       <span className="tabular-nums">{formatCurrency(row.original.total)}</span>
