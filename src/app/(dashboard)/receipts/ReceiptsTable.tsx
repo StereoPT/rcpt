@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { receiptColumns } from "@/constants/columns/receiptColumns";
 import { ROUTES } from "@/constants/routes";
 import { useReceipts } from "@/hooks/receipt/useReceipts";
+import { formatCurrency } from "@/lib/formatter";
 import { DataTable } from "@stereopt/data-table";
 import { ReceiptText, Upload } from "lucide-react";
 import Link from "next/link";
@@ -33,5 +34,19 @@ export const ReceiptsTable = () => {
     );
   }
 
-  return <DataTable columns={receiptColumns} data={data} />;
+  const totalCents = data.reduce(
+    (sum, receipt) => sum + Math.round(receipt.total * 100),
+    0,
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">
+        {data.length} {data.length === 1 ? "Receipt" : "Receipts"} ·{" "}
+        <span className="tabular-nums">{formatCurrency(totalCents / 100)}</span>{" "}
+        spent in total
+      </p>
+      <DataTable columns={receiptColumns} data={data} />
+    </div>
+  );
 };
