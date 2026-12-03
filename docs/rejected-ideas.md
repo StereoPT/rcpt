@@ -8,7 +8,9 @@ Rcpt is a personal tracker for one person's grocery receipts. Receipts are impor
 
 ## Rejected
 
-- Nothing has been rejected yet. When an `auto-improve` PR is closed without merging, add its idea here with the reason.
+- **Summary line above the Receipts list** (Receipt count and total spent, PR #15). Closed as unnecessary: the list does not need aggregate figures; spending insights belong to the planned statistics work.
+
+When an `auto-improve` PR is closed without merging, add its idea here with the reason.
 
 ## Off limits for the automation
 
