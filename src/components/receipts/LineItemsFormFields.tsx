@@ -3,9 +3,15 @@
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { formatCurrency } from "@/lib/formatter";
 import type { CreateReceiptInput } from "@/schemas/receipt";
 import { Plus, Trash2 } from "lucide-react";
-import { Controller, useFieldArray, useFormContext } from "react-hook-form";
+import {
+  Controller,
+  useFieldArray,
+  useFormContext,
+  useWatch,
+} from "react-hook-form";
 
 type LineItemsFormFieldsProps = {
   formId: string;
@@ -17,6 +23,12 @@ export const LineItemsFormFields = ({ formId }: LineItemsFormFieldsProps) => {
     control: form.control,
     name: "lineItems",
   });
+
+  const lineItems = useWatch({ control: form.control, name: "lineItems" });
+  const sum = lineItems.reduce(
+    (acc, item) => acc + (Number.isFinite(item.netAmount) ? item.netAmount : 0),
+    0,
+  );
 
   return (
     <div className="space-y-2">
@@ -95,6 +107,12 @@ export const LineItemsFormFields = ({ formId }: LineItemsFormFieldsProps) => {
       ))}
       {form.formState.errors.lineItems?.message && (
         <FieldError errors={[form.formState.errors.lineItems]} />
+      )}
+      {fields.length > 0 && (
+        <div className="flex justify-between border-t pt-2 text-sm font-medium">
+          <span>Line Items total</span>
+          <span className="tabular-nums">{formatCurrency(sum)}</span>
+        </div>
       )}
       <Button
         onClick={() => append({ description: "", quantity: 1, netAmount: 0 })}
