@@ -13,8 +13,10 @@ export const TotalDifferenceAlert = () => {
     name: ["total", "lineItems"],
   });
 
-  const sum = lineItems.reduce((acc, item) => acc + item.netAmount, 0);
-  const difference = Math.round((total - sum) * 100) / 100;
+  // A blank or invalid amount counts as 0, as in the Line Items total row.
+  const amount = (value: number) => (Number.isFinite(value) ? value : 0);
+  const sum = lineItems.reduce((acc, item) => acc + amount(item.netAmount), 0);
+  const difference = Math.round((amount(total) - sum) * 100) / 100;
 
   if (!difference) return null;
 
