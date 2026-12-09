@@ -1,5 +1,6 @@
 "use client";
 
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -16,6 +17,7 @@ import { useCreateReceipt } from "@/hooks/receipt/useCreateReceipt";
 import { formatCurrency } from "@/lib/formatter";
 import type { CreateReceiptInput } from "@/schemas/receipt";
 import { format } from "date-fns";
+import { TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type ConfirmImportDialogProps = {
@@ -31,6 +33,14 @@ export const ConfirmImportDialog = ({
 }: ConfirmImportDialogProps) => {
   const router = useRouter();
   const { mutateAsync, isPending } = useCreateReceipt();
+
+  // Same rule as the review form: blank or invalid amounts count as 0.
+  const amount = (value: number) => (Number.isFinite(value) ? value : 0);
+  const sum = receipt.lineItems.reduce(
+    (acc, item) => acc + amount(item.netAmount),
+    0,
+  );
+  const difference = Math.round((amount(receipt.total) - sum) * 100) / 100;
 
   const handleConfirm = async () => {
     try {
@@ -74,6 +84,18 @@ export const ConfirmImportDialog = ({
             </p>
           </div>
         </div>
+
+        {difference !== 0 && (
+          <Alert variant="destructive">
+            <TriangleAlert />
+            <AlertTitle>Line Items do not match the total</AlertTitle>
+            <AlertDescription>
+              The total is {formatCurrency(Math.abs(difference))}{" "}
+              {difference > 0 ? "more" : "less"} than the sum of the Line Items
+              ({formatCurrency(sum)}). You can still import.
+            </AlertDescription>
+          </Alert>
+        )}
 
         <DialogFooter>
           <DialogClose
