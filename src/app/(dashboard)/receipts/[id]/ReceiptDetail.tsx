@@ -1,6 +1,7 @@
 "use client";
 
 import { LoadingState } from "@/components/LoadingState";
+import { EditReceiptDialog } from "@/components/receipts/EditReceiptDialog";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -16,8 +17,9 @@ import { ROUTES } from "@/constants/routes";
 import { useReceipt } from "@/hooks/receipt/useReceipt";
 import { formatCurrency } from "@/lib/formatter";
 import { format } from "date-fns";
-import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Pencil, TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 
 type ReceiptDetailProps = {
   id: string;
@@ -25,6 +27,7 @@ type ReceiptDetailProps = {
 
 export const ReceiptDetail = ({ id }: ReceiptDetailProps) => {
   const { data: receipt, isPending } = useReceipt(id);
+  const [showEditDialog, setShowEditDialog] = useState(false);
 
   if (isPending || !receipt) return <LoadingState />;
 
@@ -54,7 +57,22 @@ export const ReceiptDetail = ({ id }: ReceiptDetailProps) => {
             {format(receipt.date, "PPP")} · {formatCurrency(receipt.total)}
           </p>
         </div>
+        <Button
+          className="ml-auto"
+          onClick={() => setShowEditDialog(true)}
+          variant="outline"
+        >
+          <Pencil /> Edit
+        </Button>
       </div>
+
+      {showEditDialog && (
+        <EditReceiptDialog
+          onOpenChange={setShowEditDialog}
+          open={showEditDialog}
+          receipt={receipt}
+        />
+      )}
 
       {difference !== 0 && (
         <Alert variant="destructive">
